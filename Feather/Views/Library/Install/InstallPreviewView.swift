@@ -169,8 +169,14 @@ struct InstallPreviewView: View {
 							}
 						}
 					} else if await _installationMethod == 1 {
-						let handler = await InstallationProxy(viewModel: viewModel)
-						try await handler.install(at: packageUrl, suspend: app.identifier == Bundle.main.bundleIdentifier!)
+						let suspend = app.identifier == Bundle.main.bundleIdentifier!
+						if let record = LockdownInstaller.storedRecord() {
+							let handler = await LockdownInstaller(viewModel: viewModel)
+							try await handler.install(at: packageUrl, record: record, suspend: suspend)
+						} else {
+							let handler = await InstallationProxy(viewModel: viewModel)
+							try await handler.install(at: packageUrl, suspend: suspend)
+						}
 					}
 				} else {
 					let package = try await handler.moveToArchive(packageUrl, shouldOpen: !_useShareSheet)
