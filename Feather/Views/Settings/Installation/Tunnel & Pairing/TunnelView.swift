@@ -14,6 +14,7 @@ struct TunnelView: View {
 	@State private var _isImportingPairingPresenting = false
 	
 	@State var doesHavePairingFile = false
+	@State private var usesLockdownRecord = false
 	@State private var isLocalDevVpnAvailable = false
 	
 	// MARK: Body
@@ -26,7 +27,9 @@ struct TunnelView: View {
 					TunnelHeaderView()
 				}
 			} footer: {
-				if doesHavePairingFile {
+				if usesLockdownRecord {
+					Text(.localized("Your pairing file works without a VPN. Connect to Wi-Fi, or turn on Personal Hotspot when using cellular."))
+				} else if doesHavePairingFile {
 					Text(.localized("Seems like you've gotten your hands on your pairing file!"))
 				} else {
 					Text(.localized("No pairing file found, please import it."))
@@ -78,6 +81,7 @@ struct TunnelView: View {
 					guard let selectedFileURL = urls.first else { return }
 					FR.movePairing(selectedFileURL)
 					doesHavePairingFile = true
+					usesLockdownRecord = LockdownInstaller.storedRecord() != nil
 				}
 			)
 			.ignoresSafeArea()
@@ -86,6 +90,7 @@ struct TunnelView: View {
 			doesHavePairingFile = FileManager.default.fileExists(atPath: HeartbeatManager.pairingFile())
 				? true
 				: false
+			usesLockdownRecord = LockdownInstaller.storedRecord() != nil
 			if let url = URL(string: "localdevvpn://") {
 				isLocalDevVpnAvailable = UIApplication.shared.canOpenURL(url)
 			} else {

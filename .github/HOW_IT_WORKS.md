@@ -28,4 +28,9 @@ Since itms-services initiates the install automatically, we don't need to do any
 - Once the connection was established we need to created a staging directory to `/PublicStaging/` and upload our IPA there.
 - Then, using our connection to `AFC` we can command it to install that IPA directly. Similar to `ideviceinstaller`, but fully on your phone.
 
-Due to how it works right now we need both a VPN and a lockdownd pairing file, this means you will need a computer for its initial setup. Though, if you don't want to do these you can just use the server way of installing instead (but at a cost of less reliability). 
+On iOS 17.4 and later, a lockdownd pairing file can also be used without the VPN:
+
+- We connect to this device's own `lockdownd` through a local interface address (Wi-Fi or Personal Hotspot), using the method from [ldprobe](https://github.com/zhosix/ldprobe). It was tested there on iOS 26.4.2, 27.0 and 27.0.1.
+- We answer the heartbeat for as long as the install runs, then upload over `AFC` and install as above.
+
+Otherwise, due to how it works right now we need both a VPN and a lockdownd pairing file, this means you will need a computer for its initial setup. Though, if you don't want to do these you can just use the server way of installing instead (but at a cost of less reliability). 
